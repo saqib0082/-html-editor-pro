@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😎😎HTML Editor Pro🥳🥳</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #000000;
+            --darker: #025891;
+            --light: #ffffff;
+            --success: #27ae60;
+            --warning: #ece6cb;
+            --editor-bg: #000000;
+            --editor-text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+        }
+
+        .header {
+            background: var(--darker);
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            height: calc(100vh - 80px);
+        }
+
+        .panel {
+            background: var(--darker);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #editor {
+            flex: 1;
+            width: 100%;
+            background: var(--editor-bg);
+            color: var(--editor-text);
+            border: none;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+
+        #preview {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .preview-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .device-btn {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: var(--light);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .device-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 1rem;
+            border-radius: 4px;
+            color: white;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--accent); }
+        .notification.info { background: var(--primary); }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--darker);
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .template-item {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .template-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Mobile Screen Optimizations */
+        @media (max-width: 480px) {
+            .toolbar {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+            .btn {
+                width: 100%;
+                font-size: 12px;
+            }
+            #editor {
+                font-size: 12px;
+                padding: 0.5rem;
+            }
+            #preview {
+                transform: scale(0.9);
+                transform-origin: top left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="toolbar">
+                <div class="button-group">
+                    <button class="btn" onclick="handleSave()">💾 Save Code</button>
+                    <button class="btn" onclick="handleFormat()">🔧 Format</button>
+                    <button class="btn" onclick="showTemplates()">📝 Templates</button>
+                    <button class="btn" onclick="handleCompress()">🔧 Compress</button>
+                </div>
+                <div class="button-group">
+                    <button class="btn" onclick="reloadPage()">
+                        <i class="fas fa-broom"></i>
+                        <span>🗑️ Clear Code</span>
+                    </button>
+                    <button class="btn" onclick="toggleTheme()">🌈 Theme</button>
+                    <button class="btn" onclick="showHelp()">❓ Help</button>
+                </div>
+            </div>
+        </header>
+        <main class="editor-container">
+            <section class="panel">
+                <div class="panel-header">
+                    <span>HTML Editor</span>
+                    <select id="syntaxMode" class="device-btn">
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="javascript">JavaScript</option>
+                    </select>
+                </div>
+                <textarea id="editor" spellcheck="false" placeholder="Start coding here..."><!DOCTYPE html>
+<html>
+<body>
+    <h1>Saqib Khan</h1>
+    <p>This is a paragraph.</p>
+</body>
+</html></textarea>
+            </section>
+            <section class="panel">
+                <div class="panel-header">
+                    <span>Live Preview</span>
+                    <div class="preview-controls">
+                        <button class="device-btn active" onclick="setPreviewDevice('desktop')">🖥️</button>
+                        <button class="device-btn" onclick="setPreviewDevice('tablet')">📱</button>
+                        <button class="device-btn" onclick="setPreviewDevice('mobile')">📱</button>
+                    </div>
+                </div>
+                <iframe id="preview"></iframe>
+            </section>
+        </main>
+        <div id="notification" class="notification"></div>
+    </div>
+    <script>
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const notification = document.getElementById('notification');
+        let isDarkTheme = true;
+
+        function reloadPage() {
+            location.reload();
+        }
+        function handleCompress() {
+            try {
+                const compressed = compressHTML(editor.value);
+                editor.value = compressed;
+                updatePreview();
+                showNotification('Code compressed successfully!', 'success');
+            } catch (error) {
+                showNotification('Compress error: ' + error.message, 'error');
+            }
+        }
+        function compressHTML(code) {
+            return code.replace(/\s+/g, ' ').trim();
+        }
+
+        function init() { 
+            setInterval(() => {
+                localStorage.setItem('editorContent', editor.value);
+            }, 5000);
+
+            editor.addEventListener('input', debounce(updatePreview, 500));
+
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                isDarkTheme = savedTheme === 'dark';
+                applyTheme();
+            }
+
+            // Load Basic HTML template by default
+            editor.value = templates['Basic HTML'];
+            updatePreview();
+        }
+
+        function updatePreview() {
+            try {
+                const doc = preview.contentDocument;
+                doc.open();
+                doc.write(editor.value);
+                doc.close();
+                showNotification('Preview updated', 'info');
+            } catch (error) {
+                showNotification('Preview error: ' + error.message, 'error');
+            }
+        }
+        function handleSave() {
+            try {
+                const blob = new Blob([editor.value], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                a.click();
+                URL.revokeObjectURL(url);
+                showNotification('File saved successfully!', 'success');
+            } catch (error) {
+                showNotification('Save error: ' + error.message, 'error');
+            }
+        }
+        function handleFormat() {
+            try {
+                const formatted = formatHTML(editor.value);
+                editor.value = formatted;
+                updatePreview();
+                showNotification('Code formatted successfully!', 'success');
+            } catch (error) {
+                showNotification('Format error: ' + error.message, 'error');
+            }
+        }
+        function formatHTML(code) {
+            let formatted = '';
+            let indent = 0;
+            const lines = code.split(/>\s*</);
+            lines.forEach((line, i) => {
+                if (i > 0) line = '<' + line;
+                if (i < lines.length - 1) line = line + '>';
+                let decrease = line.match(/<\//);
+                if (decrease) indent--;
+                formatted += '    '.repeat(Math.max(0, indent)) + line + '\n';
+                let increase = line.match(/<[^/].*>/) && !line.match(/\/>/);
+                if (increase) indent++;
+            });
+            return formatted.trim();
+        }
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+        function showNotification(message, type = 'info') {
+            clearTimeout(notification.timer);
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            notification.timer = setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+        function setPreviewDevice(device) {
+            const buttons = document.querySelectorAll('.device-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const sizes = {
+                desktop: '100%',
+                tablet: '768px',
+                mobile: '375px'
+            };
+            preview.style.width = sizes[device];
+        }
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            applyTheme();
+            localStorage.setItem('theme', isDarkTheme ? 'dark' : 'light');
+            showNotification(`Switched to ${isDarkTheme ? 'dark' : 'light'} theme`, 'info');
+        }
+        function applyTheme() {
+            document.body.style.background = isDarkTheme ? 'var(--dark)' : 'var(--light)';
+            editor.style.background = isDarkTheme ? 'var(--editor-bg)' : 'white';
+            editor.style.color = isDarkTheme ? 'var(--editor-text)' : 'black';
+        }
+
+        // Modal Functions
+        function showTemplates() {
+            const modal = createModal('Choose Template', `
+                <div class="template-grid">
+                   ${Object.entries(templates).map(([name, code]) => `
+                        <div class="template-item" onclick="loadTemplate('${name}')">
+                            <h3>${name}</h3>
+                            <small>Click to load</small>
+                        </div>
+                    `).join('')}
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+        function showHelp() {
+            const modal = createModal('HTML Editor Help❔', `
+                <div style="color: var(--light)">
+                    <h3>Keyboard Shortcuts</h3>
+                    <ul style="list-style: none; padding: 1rem;">
+                        <li>⌨ Ctrl+S : Save Code</li>
+                        <li>⌨ Ctrl+F : Format code</li>
+                        <li>⌨ Ctrl+Space : Trigger preview update</li>
+                        <li>⌨ Esc : Close modals</li>
+                    </ul>
+
+                    <h3>Features</h3>
+                    <ul style="list-style: none; padding: 1rem;">
+                        <li>🔄 Live Preview</li>
+                        <li>💾 Auto-save every 5 seconds</li>
+                        <li>📱 Responsive Design Testing</li>
+                        <li>🎨 Light/Dark Theme</li>
+                        <li>📝 Code Templates</li>
+                        <li>🔧 Proper Code Formatting</li>
+                    </ul>
+
+                    <h3>Tips👋</h3>
+                    <ul style="list-style: none; padding: 1rem;">
+                        <li>• Use templates to quickly start new projects.</li>
+                        <li>• Preview your code in different device sizes.</li>
+                        <li>• Format your code for better readability.</li>
+                        <li>• Best of luck!👋 Be happy in your life! 😍😍😍</li>
+                    </ul>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function createModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 style="color: var(--light)">${title}</h2>
+                        <button class="btn" onclick="closeModal(this)">Close</button>
+                    </div>
+                    ${content}
+                </div>
+            `;
+            return modal;
+        }
+
+        function closeModal(element) {
+            element.closest('.modal').remove();
+        }
+
+        function loadTemplate(name) {
+            editor.value = templates[name];
+            updatePreview();
+            closeModal(document.querySelector('.modal'));
+            showNotification(`Template "${name}" loaded!`, 'success');
+        }
+
+        const templates = {
+            'Blank': '',
+            'Basic HTML': `<!DOCTYPE html>
+<html>
+<body>
+    <h1>Saqib Khan</h1>
+    <p>This is a paragraph.</p>
+</body>
+</html>`,
+            'Modern Layout': `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Layout</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, sans-serif;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            min-height: 60vh;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            text-align: center;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+        }
+
+        .card {
+            padding: 2rem;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="container">
+            <h1>Welcome to My Site</h1>
+            <p>A modern and responsive layout example</p>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="card">
+            <h2>Card 1</h2>
+            <p>Some content here...</p>
+        </div>
+        <div class="card">
+            <h2>Card 2</h2>
+            <p>More content here...</p>
+        </div>
+        <div class="card">
+            <h2>Card 3</h2>
+            <p>Even more content...</p>
+        </div>
+    </div>
+</body>
+</html>`
+        };
+
+        init();
+    </script>
+</body>
+</html>
